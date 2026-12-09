@@ -1,0 +1,19 @@
+name: cleanup
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove failed-upload duplicates at repo root
+        run: |
+          git config user.name "cleanup-bot"
+          git config user.email "cleanup@users.noreply.github.com"
+          targets=$(ls -A | grep -vE '^(\.git|\.github|2-app\.zip)$' || true)
+          echo "removing: $targets"
+          if [ -n "$targets" ]; then git rm -q --ignore-unmatch $targets; fi
+          git rm -q --ignore-unmatch .github/workflows/cleanup.yml
+          git commit -m "Remove failed-upload duplicate files at repo root" || echo "nothing to commit"
+          git push
