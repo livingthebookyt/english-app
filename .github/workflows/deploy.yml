@@ -22,7 +22,13 @@ jobs:
       - name: Unpack app bundle
         run: |
           mkdir -p site
-          ZIP="$(ls -1 2-app.zip 2>/dev/null || ls -1 *.zip | head -n 1)"
+          COUNT=$(ls -1 *.zip 2>/dev/null | wc -l)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "Expected exactly one .zip bundle in the repo root, found $COUNT:"
+            ls -la *.zip 2>/dev/null || true
+            exit 1
+          fi
+          ZIP=$(ls -1 *.zip | head -n 1)
           echo "Using bundle: $ZIP"
           unzip -q "$ZIP" -d site
           ls -la site | head -20
