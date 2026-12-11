@@ -22,7 +22,9 @@ jobs:
       - name: Unpack app bundle
         run: |
           mkdir -p site
-          unzip -q 2-app.zip -d site
+          ZIP="$(ls -1 2-app.zip 2>/dev/null || ls -1 *.zip | head -n 1)"
+          echo "Using bundle: $ZIP"
+          unzip -q "$ZIP" -d site
           ls -la site | head -20
       - name: Configure Pages
         uses: actions/configure-pages@v5
